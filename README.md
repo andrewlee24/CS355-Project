@@ -10,4 +10,17 @@ and track how much you spend and save per period. A pop-up window will appear ri
 2. User friendly - Easy to read and use
 3. Can Change paycheck frequency (weekly, biweekly, custom insert)
 4. A personal log in that is stored in an encrypted database
-5. 
+5. Different tabs to view goals, progress, etc.
+6. Database to store previous paychecks (encrypted)
+7. A homepage for a brief summary of everything
+8. 
+
+
+===============================
+How to Run:
+===============================
+
+1. Copy and paste the following line into terminal:
+    python3 -m py_compile UI.py && python3 -c 'import sys, tkinter; print(sys.version); print("tkinter import: OK", tkinter.TkVersion)'
+
+2. 
