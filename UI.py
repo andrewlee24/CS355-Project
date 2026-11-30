@@ -1,4 +1,8 @@
 import tkinter as tk
+import sqlite3
+
+connection = sqlite3.connect('users.db')
+cursor = connection.cursor()
 
 
 def show_popup():
@@ -25,17 +29,30 @@ def show_popup():
 def register_popup():
 	popup = tk.Tk()
 	popup.title("Register") # Set the title of the popup window
-	popup.geometry("300x200") # Set the size of the popup window
+	popup.geometry("500x400") # Set the size of the popup window
 	popup.resizable(True, True) # Allow the window to be resizable
 
 	tk.Label(popup, text="Please enter your registration details.").pack(expand=True)
-	tk.Label(popup, text="Username:").pack(expand=False)
+
+	tk.Label(popup, text="First Name:").pack(expand=False)
+	first_name_entry = tk.Entry(popup)
+	first_name_entry.pack(expand=False)
+
+	tk.Label(popup, text="Last Name:").pack(expand=False)
+	last_name_entry = tk.Entry(popup)
+	last_name_entry.pack(expand=False)
+
+	tk.Label(popup, text="Email:").pack(expand=False)
 	username_entry = tk.Entry(popup)
 	username_entry.pack(expand=False)
+
 	tk.Label(popup, text="Password:").pack(expand=False)
 	password_entry = tk.Entry(popup, show="*")
 	password_entry.pack(expand=False)
-	tk.Button(popup, text="Register", command=lambda: print("Register button clicked")).pack(pady=(10, 5)) # Register Button
+	
+
+	tk.Button(popup, text="Register", command=lambda: 
+	          print("Register button clicked")).pack(pady=(10, 5)) # Register Button
 	tk.Button(popup, text="Close", command=popup.destroy).pack(pady=(0, 15)) # Button
 
 	popup.mainloop()
@@ -43,16 +60,19 @@ def register_popup():
 def login_popup():
 	popup = tk.Tk()
 	popup.title("Login") # Set the title of the popup window
-	popup.geometry("300x200") # Set the size of the popup window
+	popup.geometry("500x400") # Set the size of the popup window
 	popup.resizable(True, True) # Allow the window to be resizable
 
 	tk.Label(popup, text="Please enter your login credentials.").pack(expand=True)
+	
 	tk.Label(popup, text="Username:").pack(expand=False)
 	username_entry = tk.Entry(popup)
 	username_entry.pack(expand=False)
+
 	tk.Label(popup, text="Password:").pack(expand=False)
 	password_entry = tk.Entry(popup, show="*")
 	password_entry.pack(expand=False)
+
 	tk.Button(popup, text="Login", command=lambda: print("Login button clicked")).pack(pady=(10, 5)) # Login Button
 	tk.Button(popup, text="Close", command=popup.destroy).pack(pady=(0, 15)) # Button
 
