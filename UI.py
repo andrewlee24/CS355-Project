@@ -68,18 +68,25 @@ def register_popup():
 		command=toggle_password_visibility,
 	).pack()
 
-	while True:
+
+	password_status = tk.Label(popup)
+	password_status.pack()
+
+
+	#Checking if passwords match so you remember it.
+	def check_password_match():
 		password = password_entry.get()
 		confirm_password = confirm_password_entry.get()
-		if password != confirm_password:
-			tk.Label(popup, text="Passwords do not match. Please try again.", fg="red").pack()
-			break
-		else:
-			break
+		if password and password == confirm_password:
+			password_status.config(text="Passwords match!", fg="green")
+			return True
+		password_status.config(
+			text="Passwords do not match. Please try again.",
+			fg="red",
+		)
+		return False
 
-
-	tk.Button(popup, text="Register", command=lambda: 
-	          print("Register button clicked")).pack(pady=(10, 5)) # Register Button
+	tk.Button(popup, text="Register", command=check_password_match).pack(pady=(10, 5))
 	tk.Button(popup, text="Close", command=popup.destroy).pack(pady=(0, 15)) # Button
 
 	popup.mainloop()
