@@ -5,8 +5,11 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-import tkinter as tk
+import customtkinter as ctk
 import sqlite3
+
+ctk.set_appearance_mode("light")
+ctk.set_default_color_theme("blue")
 
 # Change this to the dashboard script's filename (in the same folder as UI.py).
 DASHBOARD_FILE = "Dashboard.py"
@@ -104,70 +107,75 @@ def launch_dashboard():
 
 
 def show_popup():
-	popup = tk.Tk()
+	popup = ctk.CTk()
 	popup.title("Login/Register") # Set the title of the popup window
 	popup.geometry("300x300") # Set the size of the popup window
 	popup.resizable(True, True) # Allow the window to be resizable
 
-	tk.Label(popup, text="Thank you for using our application!").pack(expand=True)
-	tk.Label(popup, text="Please login using your credentials.").pack(expand=False)
-	tk.Label(popup, text="If you don't have an account, please register.").pack(expand=True)
+	ctk.CTkLabel(popup, text="Thank you for using our application!").pack(expand=True)
+	ctk.CTkLabel(popup, text="Please login using your credentials.").pack(expand=False)
+	ctk.CTkLabel(popup, text="If you don't have an account, please register.").pack(expand=True)
 
 
-	open_btn = tk.Button(popup, text="Login", command=lambda: login_popup())
+	open_btn = ctk.CTkButton(popup, text="Login", command=lambda: login_popup())
 	open_btn.pack(pady=(10, 5))
 
-	open_btn = tk.Button(popup, text="Register", command=lambda: register_popup())
+	open_btn = ctk.CTkButton(popup, text="Register", command=lambda: register_popup())
 	open_btn.pack(pady=(5, 5))
 	
-	tk.Button(popup, text="Close", command=popup.destroy).pack(pady=(0, 15)) # Button
+	ctk.CTkButton(popup, text="Close", command=popup.destroy).pack(pady=(0, 15)) # Button
 
 	popup.mainloop()
 
 def register_popup():
-	popup = tk.Tk()
+	popup = ctk.CTk()
 	popup.title("Register") # Set the title of the popup window
-	popup.geometry("500x400") # Set the size of the popup window
+	popup.geometry("500x600") # Set the size of the popup window
 	popup.resizable(True, True) # Allow the window to be resizable
 
-	tk.Label(popup, text="Please enter your registration details.").pack(expand=True)
+	button_frame = ctk.CTkFrame(popup, fg_color="transparent")
+	button_frame.pack(side="bottom", fill="x", padx=20, pady=15)
+	form_frame = ctk.CTkFrame(popup, fg_color="transparent")
+	form_frame.pack(fill="both", expand=True, padx=20, pady=(15, 5))
 
-	tk.Label(popup, text="First Name:").pack(expand=False)
-	first_name_entry = tk.Entry(popup)
+	ctk.CTkLabel(form_frame, text="Please enter your registration details.").pack(pady=10)
+
+	ctk.CTkLabel(form_frame, text="First Name:").pack(expand=False)
+	first_name_entry = ctk.CTkEntry(form_frame)
 	first_name_entry.pack(expand=False)
 
-	tk.Label(popup, text="Last Name:").pack(expand=False)
-	last_name_entry = tk.Entry(popup)
+	ctk.CTkLabel(form_frame, text="Last Name:").pack(expand=False)
+	last_name_entry = ctk.CTkEntry(form_frame)
 	last_name_entry.pack(expand=False)
 
-	tk.Label(popup, text="Username:").pack(expand=False)
-	username_entry = tk.Entry(popup)
+	ctk.CTkLabel(form_frame, text="Username:").pack(expand=False)
+	username_entry = ctk.CTkEntry(form_frame)
 	username_entry.pack(expand=False)
 
-	tk.Label(popup, text="Password:").pack(expand=False)
-	password_entry = tk.Entry(popup, show="*")
+	ctk.CTkLabel(form_frame, text="Password:").pack(expand=False)
+	password_entry = ctk.CTkEntry(form_frame, show="*")
 	password_entry.pack(expand=False)
 
-	tk.Label(popup, text="Confirm Password:").pack(expand=False)
-	confirm_password_entry = tk.Entry(popup, show="*")
+	ctk.CTkLabel(form_frame, text="Confirm Password:").pack(expand=False)
+	confirm_password_entry = ctk.CTkEntry(form_frame, show="*")
 	confirm_password_entry.pack(expand=False)
 
-	show_passwords = tk.BooleanVar(master=popup, value=False)
+	show_passwords = ctk.BooleanVar(master=popup, value=False)
 
 	def toggle_password_visibility():
 		show = "" if show_passwords.get() else "*"
 		password_entry.config(show=show)
 		confirm_password_entry.config(show=show)
 
-	tk.Checkbutton(
-		popup,
+	ctk.CTkCheckBox(
+		form_frame,
 		text="Show passwords",
 		variable=show_passwords,
 		command=toggle_password_visibility,
 	).pack()
 
 
-	password_status = tk.Label(popup)
+	password_status = ctk.CTkLabel(form_frame, text="")
 	password_status.pack()
 
 
@@ -191,28 +199,32 @@ def register_popup():
 		popup.destroy()
 		login_popup()
 
-	tk.Button(popup, text="Register", command=register).pack(pady=(10, 5))
-	tk.Button(popup, text="Close", command=popup.destroy).pack(pady=(0, 15)) # Button
+	ctk.CTkButton(button_frame, text="Register", command=register).pack(
+		side="left", expand=True, fill="x", padx=(0, 5)
+	)
+	ctk.CTkButton(button_frame, text="Close", command=popup.destroy).pack(
+		side="left", expand=True, fill="x", padx=(5, 0)
+	) # Button
 
 	popup.mainloop()
 
 def login_popup():
-	popup = tk.Tk()
+	popup = ctk.CTk()
 	popup.title("Login") # Set the title of the popup window
 	popup.geometry("500x400") # Set the size of the popup window
 	popup.resizable(True, True) # Allow the window to be resizable
 
-	tk.Label(popup, text="Please enter your login credentials.").pack(expand=True)
+	ctk.CTkLabel(popup, text="Please enter your login credentials.").pack(expand=True)
 	
-	tk.Label(popup, text="Username:").pack(expand=False)
-	username_entry = tk.Entry(popup)
+	ctk.CTkLabel(popup, text="Username:").pack(expand=False)
+	username_entry = ctk.CTkEntry(popup)
 	username_entry.pack(expand=False)
 
-	tk.Label(popup, text="Password:").pack(expand=False)
-	password_entry = tk.Entry(popup, show="*")
+	ctk.CTkLabel(popup, text="Password:").pack(expand=False)
+	password_entry = ctk.CTkEntry(popup, show="*")
 	password_entry.pack(expand=False)
-	show_password = tk.BooleanVar(master=popup, value=False)
-	tk.Checkbutton(
+	show_password = ctk.BooleanVar(master=popup, value=False)
+	ctk.CTkCheckBox(
 		popup,
 		text="Show password",
 		variable=show_password,
@@ -222,7 +234,7 @@ def login_popup():
 	).pack()
 
 
-	login_status = tk.Label(popup)
+	login_status = ctk.CTkLabel(popup, text="")
 	login_status.pack()
 
 	def login():
@@ -237,8 +249,8 @@ def login_popup():
 			return
 		popup.destroy()
 
-	tk.Button(popup, text="Login", command=login).pack(pady=(10, 5))
-	tk.Button(popup, text="Close", command=popup.destroy).pack(pady=(0, 15)) # Button
+	ctk.CTkButton(popup, text="Login", command=login).pack(pady=(10, 5))
+	ctk.CTkButton(popup, text="Close", command=popup.destroy).pack(pady=(0, 15)) # Button
 
 	popup.mainloop()
 
