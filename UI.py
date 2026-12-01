@@ -11,16 +11,25 @@ import sqlite3
 # Change this to the dashboard script's filename (in the same folder as UI.py).
 DASHBOARD_FILE = "Dashboard.py"
 
-#implementing the database connection and creating the users table if it doesn't exist
-connection = sqlite3.connect(Path(__file__).resolve().with_name("users.db"))
-connection.execute('''CREATE TABLE IF NOT EXISTS users (
+# Creating the database table and preserving existing email values as usernames.
+def initialize_user_database(db_connection):
+	db_connection.execute('''CREATE TABLE IF NOT EXISTS users (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     first_name TEXT,
                     last_name TEXT,
-                    email TEXT UNIQUE,
+                    username TEXT UNIQUE,
                     password TEXT
                 )''')
-connection.commit()
+	columns = {
+		row[1] for row in db_connection.execute("PRAGMA table_info(users)")
+	}
+	if "email" in columns and "username" not in columns:
+		db_connection.execute("ALTER TABLE users RENAME COLUMN email TO username")
+	db_connection.commit()
+
+
+connection = sqlite3.connect(Path(__file__).resolve().with_name("users.db"))
+initialize_user_database(connection)
 
 
 # Password hashing and verification functions
@@ -55,12 +64,12 @@ def verify_password(password, stored_hash):
 
 
 #creating a new user in the database.
-def create_user(first_name, last_name, email, password):
+def create_user(first_name, last_name, username, password):
 	try:
 		connection.execute(
-			"INSERT INTO users (first_name, last_name, email, password) "
+			"INSERT INTO users (first_name, last_name, username, password) "
 			"VALUES (?, ?, ?, ?)",
-			(first_name, last_name, email, hash_password(password)),
+			(first_name, last_name, username, hash_password(password)),
 		)
 		connection.commit()
 	except sqlite3.IntegrityError:
@@ -69,10 +78,10 @@ def create_user(first_name, last_name, email, password):
 	return True
 
 
-def authenticate_user(email, password):
+def authenticate_user(username, password):
 	user = connection.execute(
-		"SELECT first_name, last_name, email, password FROM users WHERE email = ?",
-		(email,),
+		"SELECT first_name, last_name, username, password FROM users WHERE username = ?",
+		(username,),
 	).fetchone()
 	if user is None or not verify_password(password, user[3]):
 		return None
@@ -131,7 +140,7 @@ def register_popup():
 	last_name_entry = tk.Entry(popup)
 	last_name_entry.pack(expand=False)
 
-	tk.Label(popup, text="Email:").pack(expand=False)
+	tk.Label(popup, text="Username:").pack(expand=False)
 	username_entry = tk.Entry(popup)
 	username_entry.pack(expand=False)
 
@@ -165,18 +174,18 @@ def register_popup():
 	def register():
 		first_name = first_name_entry.get().strip()
 		last_name = last_name_entry.get().strip()
-		email = username_entry.get().strip().lower()
+		username = username_entry.get().strip().lower()
 		password = password_entry.get()
 		confirm_password = confirm_password_entry.get()
 
-		if not all((first_name, last_name, email, password, confirm_password)):
+		if not all((first_name, last_name, username, password, confirm_password)):
 			password_status.config(text="Please fill in all fields.", fg="red")
 			return
 		if password != confirm_password:
 			password_status.config(text="Passwords do not match. Please try again.", fg="red")
 			return
-		if not create_user(first_name, last_name, email, password):
-			password_status.config(text="An account with that email already exists.", fg="red")
+		if not create_user(first_name, last_name, username, password):
+			password_status.config(text="That username is already taken.", fg="red")
 			return
 
 		popup.destroy()
@@ -195,7 +204,7 @@ def login_popup():
 
 	tk.Label(popup, text="Please enter your login credentials.").pack(expand=True)
 	
-	tk.Label(popup, text="Email:").pack(expand=False)
+	tk.Label(popup, text="Username:").pack(expand=False)
 	username_entry = tk.Entry(popup)
 	username_entry.pack(expand=False)
 
@@ -217,10 +226,10 @@ def login_popup():
 	login_status.pack()
 
 	def login():
-		email = username_entry.get().strip().lower()
-		user = authenticate_user(email, password_entry.get())
+		username = username_entry.get().strip().lower()
+		user = authenticate_user(username, password_entry.get())
 		if user is None:
-			login_status.config(text="Invalid email or password.", fg="red")
+			login_status.config(text="Invalid username or password.", fg="red")
 			return
 		launch_error = launch_dashboard()
 		if launch_error:
