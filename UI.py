@@ -49,7 +49,15 @@ def register_popup():
 	tk.Label(popup, text="Password:").pack(expand=False)
 	password_entry = tk.Entry(popup, show="*")
 	password_entry.pack(expand=False)
-	
+	show_password = tk.BooleanVar(value=False)
+	tk.Checkbutton(
+		popup,
+		text="Show password",
+		variable=show_password,
+		command=lambda: password_entry.config(
+			show="" if show_password.get() else "*"
+		),
+	).pack()
 
 	tk.Button(popup, text="Register", command=lambda: 
 	          print("Register button clicked")).pack(pady=(10, 5)) # Register Button
@@ -72,6 +80,15 @@ def login_popup():
 	tk.Label(popup, text="Password:").pack(expand=False)
 	password_entry = tk.Entry(popup, show="*")
 	password_entry.pack(expand=False)
+	show_password = tk.BooleanVar(value=False)
+	tk.Checkbutton(
+		popup,
+		text="Show password",
+		variable=show_password,
+		command=lambda: password_entry.config(
+			show="" if show_password.get() else "*"
+		),
+	).pack()
 
 	tk.Button(popup, text="Login", command=lambda: print("Login button clicked")).pack(pady=(10, 5)) # Login Button
 	tk.Button(popup, text="Close", command=popup.destroy).pack(pady=(0, 15)) # Button
