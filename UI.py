@@ -49,15 +49,34 @@ def register_popup():
 	tk.Label(popup, text="Password:").pack(expand=False)
 	password_entry = tk.Entry(popup, show="*")
 	password_entry.pack(expand=False)
-	show_password = tk.BooleanVar(value=False)
+
+	tk.Label(popup, text="Confirm Password:").pack(expand=False)
+	confirm_password_entry = tk.Entry(popup, show="*")
+	confirm_password_entry.pack(expand=False)
+
+	show_passwords = tk.BooleanVar(master=popup, value=False)
+
+	def toggle_password_visibility():
+		show = "" if show_passwords.get() else "*"
+		password_entry.config(show=show)
+		confirm_password_entry.config(show=show)
+
 	tk.Checkbutton(
 		popup,
-		text="Show password",
-		variable=show_password,
-		command=lambda: password_entry.config(
-			show="" if show_password.get() else "*"
-		),
+		text="Show passwords",
+		variable=show_passwords,
+		command=toggle_password_visibility,
 	).pack()
+
+	while True:
+		password = password_entry.get()
+		confirm_password = confirm_password_entry.get()
+		if password != confirm_password:
+			tk.Label(popup, text="Passwords do not match. Please try again.", fg="red").pack()
+			break
+		else:
+			break
+
 
 	tk.Button(popup, text="Register", command=lambda: 
 	          print("Register button clicked")).pack(pady=(10, 5)) # Register Button
@@ -80,7 +99,7 @@ def login_popup():
 	tk.Label(popup, text="Password:").pack(expand=False)
 	password_entry = tk.Entry(popup, show="*")
 	password_entry.pack(expand=False)
-	show_password = tk.BooleanVar(value=False)
+	show_password = tk.BooleanVar(master=popup, value=False)
 	tk.Checkbutton(
 		popup,
 		text="Show password",
