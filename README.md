@@ -13,15 +13,16 @@ and track how much you spend and save per period. A pop-up window will appear ri
 5. Different tabs to view goals, progress, etc.
 6. Database to store previous paychecks (encrypted) (tied to #4)
 7. A homepage for a brief summary of everything
-8. 
+8. Able to register the account
+9. 
 
 
 ===============================
 How to Run:
 ===============================
 
-1. Copy and paste the following line into terminal:
-    python3 -m py_compile UI.py && python3 -c 'import sys, tkinter; print(sys.version); print("tkinter import: OK", tkinter.TkVersion)'
+1. Copy and paste the following line into terminal to install python:
+    
 
 2. Now to run type in terminal:
     python3 UI.py
