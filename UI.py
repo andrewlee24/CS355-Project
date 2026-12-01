@@ -5,6 +5,13 @@ import sqlite3
 
 connection = sqlite3.connect('users.db')
 cursor = connection.cursor()
+cursor.execute('''CREATE TABLE IF NOT EXISTS users (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    first_name TEXT,
+                    last_name TEXT,
+                    email TEXT UNIQUE,
+                    password TEXT
+                )''')
 
 
 def show_popup():
