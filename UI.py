@@ -1,17 +1,97 @@
 
-from pdb import run
+import hashlib
+import hmac
+import os
+from pathlib import Path
+import subprocess
+import sys
 import tkinter as tk
 import sqlite3
 
-connection = sqlite3.connect('users.db')
-cursor = connection.cursor()
-cursor.execute('''CREATE TABLE IF NOT EXISTS users (
+# Change this to the dashboard script's filename (in the same folder as UI.py).
+DASHBOARD_FILE = "Dashboard.py"
+
+#implementing the database connection and creating the users table if it doesn't exist
+connection = sqlite3.connect(Path(__file__).resolve().with_name("users.db"))
+connection.execute('''CREATE TABLE IF NOT EXISTS users (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     first_name TEXT,
                     last_name TEXT,
                     email TEXT UNIQUE,
                     password TEXT
                 )''')
+connection.commit()
+
+
+# Password hashing and verification functions
+def hash_password(password):
+	salt = os.urandom(16)
+	password_hash = hashlib.pbkdf2_hmac(
+		"sha256",
+		password.encode("utf-8"),
+		salt,
+		310_000,
+	)
+	return f"pbkdf2_sha256${salt.hex()}${password_hash.hex()}"
+
+#Verify the password against the stored hash
+def verify_password(password, stored_hash):
+	try:
+		algorithm, salt_hex, hash_hex = stored_hash.split("$", 2)
+		if algorithm != "pbkdf2_sha256":
+			return False
+		salt = bytes.fromhex(salt_hex)
+		expected_hash = bytes.fromhex(hash_hex)
+	except ValueError:
+		return False
+
+	actual_hash = hashlib.pbkdf2_hmac(
+		"sha256",
+		password.encode("utf-8"),
+		salt,
+		310_000,
+	)
+	return hmac.compare_digest(actual_hash, expected_hash)
+
+
+#creating a new user in the database.
+def create_user(first_name, last_name, email, password):
+	try:
+		connection.execute(
+			"INSERT INTO users (first_name, last_name, email, password) "
+			"VALUES (?, ?, ?, ?)",
+			(first_name, last_name, email, hash_password(password)),
+		)
+		connection.commit()
+	except sqlite3.IntegrityError:
+		connection.rollback()
+		return False
+	return True
+
+
+def authenticate_user(email, password):
+	user = connection.execute(
+		"SELECT first_name, last_name, email, password FROM users WHERE email = ?",
+		(email,),
+	).fetchone()
+	if user is None or not verify_password(password, user[3]):
+		return None
+	return user[:3]
+
+
+def launch_dashboard():
+	dashboard_path = Path(__file__).resolve().parent / DASHBOARD_FILE
+	if not dashboard_path.is_file():
+		return f"Dashboard file '{DASHBOARD_FILE}' was not found."
+
+	try:
+		subprocess.Popen(
+			[sys.executable, str(dashboard_path)],
+			cwd=str(dashboard_path.parent),
+		)
+	except OSError as error:
+		return f"Could not launch dashboard: {error}"
+	return None
 
 
 def show_popup():
@@ -82,21 +162,27 @@ def register_popup():
 	password_status.pack()
 
 
-	#Checking if passwords match so you remember it.
-	def check_password_match():
+	def register():
+		first_name = first_name_entry.get().strip()
+		last_name = last_name_entry.get().strip()
+		email = username_entry.get().strip().lower()
 		password = password_entry.get()
 		confirm_password = confirm_password_entry.get()
-		if password and password == confirm_password:
-			popup.destroy()
-			login_popup()
-			return True
-		password_status.config(
-			text="Passwords do not match. Please try again.",
-			fg="red",
-		)
-		return False
 
-	tk.Button(popup, text="Register", command=check_password_match).pack(pady=(10, 5))
+		if not all((first_name, last_name, email, password, confirm_password)):
+			password_status.config(text="Please fill in all fields.", fg="red")
+			return
+		if password != confirm_password:
+			password_status.config(text="Passwords do not match. Please try again.", fg="red")
+			return
+		if not create_user(first_name, last_name, email, password):
+			password_status.config(text="An account with that email already exists.", fg="red")
+			return
+
+		popup.destroy()
+		login_popup()
+
+	tk.Button(popup, text="Register", command=register).pack(pady=(10, 5))
 	tk.Button(popup, text="Close", command=popup.destroy).pack(pady=(0, 15)) # Button
 
 	popup.mainloop()
@@ -109,7 +195,7 @@ def login_popup():
 
 	tk.Label(popup, text="Please enter your login credentials.").pack(expand=True)
 	
-	tk.Label(popup, text="Username:").pack(expand=False)
+	tk.Label(popup, text="Email:").pack(expand=False)
 	username_entry = tk.Entry(popup)
 	username_entry.pack(expand=False)
 
@@ -127,10 +213,22 @@ def login_popup():
 	).pack()
 
 
-		#Have password match whats in the database and if it does not match then it will say that the password is incorrect.
+	login_status = tk.Label(popup)
+	login_status.pack()
 
+	def login():
+		email = username_entry.get().strip().lower()
+		user = authenticate_user(email, password_entry.get())
+		if user is None:
+			login_status.config(text="Invalid email or password.", fg="red")
+			return
+		launch_error = launch_dashboard()
+		if launch_error:
+			login_status.config(text=launch_error, fg="red")
+			return
+		popup.destroy()
 
-	tk.Button(popup, text="Login", command=lambda: print("Login button clicked")).pack(pady=(10, 5)) # Login Button
+	tk.Button(popup, text="Login", command=login).pack(pady=(10, 5))
 	tk.Button(popup, text="Close", command=popup.destroy).pack(pady=(0, 15)) # Button
 
 	popup.mainloop()
