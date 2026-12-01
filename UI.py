@@ -1,3 +1,5 @@
+
+from pdb import run
 import tkinter as tk
 import sqlite3
 
@@ -78,7 +80,8 @@ def register_popup():
 		password = password_entry.get()
 		confirm_password = confirm_password_entry.get()
 		if password and password == confirm_password:
-			password_status.config(text="Passwords match!", fg="green")
+			popup.destroy()
+			login_popup()
 			return True
 		password_status.config(
 			text="Passwords do not match. Please try again.",
@@ -115,6 +118,10 @@ def login_popup():
 			show="" if show_password.get() else "*"
 		),
 	).pack()
+
+
+		#Have password match whats in the database and if it does not match then it will say that the password is incorrect.
+
 
 	tk.Button(popup, text="Login", command=lambda: print("Login button clicked")).pack(pady=(10, 5)) # Login Button
 	tk.Button(popup, text="Close", command=popup.destroy).pack(pady=(0, 15)) # Button
