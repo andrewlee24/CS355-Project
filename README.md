@@ -22,9 +22,9 @@ and track how much you spend and save per period. A pop-up window will appear ri
 How to Run:
 ===============================
 
-1. Copy and paste the following line into terminal to install requirements:
-    python3 -m pip install customtkinter
+1. Install requirements for your user account:
+    python3 -m pip install --user --break-system-packages -r requirements.txt
 
-2. Now to run type in terminal:
+2. Run the application:
     python3 UI.py
 
