@@ -3,17 +3,14 @@ import hashlib
 import hmac
 import os
 from pathlib import Path
-import subprocess
-import sys
 import customtkinter as ctk
 import sqlite3
+
+from Dashboard import show_dashboard
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("gold")
 APP_FONT = ("Arial", 12)
-
-# Change this to the dashboard script's filename (in the same folder as UI.py).
-DASHBOARD_FILE = "Dashboard.py"
 
 # Creating the database table and preserving existing email values as usernames.
 def initialize_user_database(db_connection):
@@ -93,19 +90,8 @@ def authenticate_user(username, password):
 	return user[:3]
 
 
-def launch_dashboard():
-	dashboard_path = Path(__file__).resolve().parent / DASHBOARD_FILE
-	if not dashboard_path.is_file():
-		return f"Dashboard file '{DASHBOARD_FILE}' was not found."
-
-	try:
-		subprocess.Popen(
-			[sys.executable, str(dashboard_path)],
-			cwd=str(dashboard_path.parent),
-		)
-	except OSError as error:
-		return f"Could not launch dashboard: {error}"
-	return None
+def launch_dashboard(parent):
+	show_dashboard(parent)
 
 
 def show_popup():
@@ -249,10 +235,7 @@ def login_popup(parent):
 		if user is None:
 			login_status.configure(text="Invalid username or password.", text_color="red")
 			return
-		launch_error = launch_dashboard()
-		if launch_error:
-			login_status.configure(text=launch_error, text_color="red")
-			return
+		launch_dashboard(parent)
 		popup.destroy()
 
 	ctk.CTkButton(popup, text="Login", command=login, font=APP_FONT).pack(pady=(10, 5))

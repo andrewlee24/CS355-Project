@@ -6,11 +6,12 @@ from decimal import Decimal, InvalidOperation
 def show_dashboard(parent):
    
 
-    dashboard = ctk.Toplevel(parent)
+    dashboard = ctk.CTkToplevel(parent)
     dashboard.title("Dashboard")
     dashboard.geometry("650x650")
 
     transactions = []
+    selected_transaction = None
 
     def read_fields():
         date_text = date_entry.get().strip()
@@ -19,7 +20,7 @@ def show_dashboard(parent):
             if transaction_date.isoformat() != date_text:
                 raise ValueError
         except ValueError:
-            status_label.config(text="Enter a valid date in YYYY-MM-DD format.", fg="red")
+            status_label.configure(text="Enter a valid date in YYYY-MM-DD format.", text_color="red")
             return None
 
         try:
@@ -30,31 +31,49 @@ def show_dashboard(parent):
             if amount != rounded_amount:
                 raise ValueError
         except (InvalidOperation, ValueError):
-            status_label.config(text="Enter a positive amount like 25.50.", fg="red")
+            status_label.configure(text="Enter a positive amount like 25.50.", text_color="red")
             return None
 
         description = description_entry.get().strip()
         return transaction_date, description, rounded_amount
 
-    def refresh_dashboard():
-        income = Decimal("0.00")
-        spending = Decimal("0.00")
-        history.delete(0, ctk.END)
+    def render_history():
+        for child in history_frame.winfo_children():
+            child.destroy()
 
-        for kind, (transaction_date, description, amount) in transactions:
+        for index, (kind, (transaction_date, description, amount)) in enumerate(transactions):
             if kind == "Expense":
-                spending += amount
                 sign = "-"
             else:
-                income += amount
                 sign = "+"
 
             label = description or kind
-            history.insert(ctk.END, f"{transaction_date}   {label}   {sign}${amount:,.2f}")
+            ctk.CTkButton(
+                history_frame,
+                text=f"{transaction_date}   {label}   {sign}${amount:,.2f}",
+                anchor="w",
+                height=32,
+                fg_color=("gray85", "gray25") if index == selected_transaction else "transparent",
+                command=lambda selected_index=index: load_selected_transaction(selected_index),
+            ).pack(fill="x", pady=2)
 
-        income_label.config(text=f"Income: ${income:,.2f}")
-        spending_label.config(text=f"Spending: ${spending:,.2f}")
-        remaining_label.config(text=f"Remaining: ${income - spending:,.2f}")
+    def refresh_dashboard():
+        nonlocal selected_transaction
+        income = Decimal("0.00")
+        spending = Decimal("0.00")
+        selected_transaction = None
+
+        for kind, (_, _, amount) in transactions:
+            if kind == "Expense":
+                spending += amount
+            else:
+                income += amount
+
+        render_history()
+
+        income_label.configure(text=f"Income: ${income:,.2f}")
+        spending_label.configure(text=f"Spending: ${spending:,.2f}")
+        remaining_label.configure(text=f"Remaining: ${income - spending:,.2f}")
 
     def reset_fields():
         date_entry.delete(0, ctk.END)
@@ -70,52 +89,49 @@ def show_dashboard(parent):
         transactions.insert(0, (kind, fields))
         refresh_dashboard()
         reset_fields()
-        status_label.config(text=f"{kind} added.", fg="green")
+        status_label.configure(text=f"{kind} added.", text_color="green")
 
-    def load_selected_transaction(_event):
-        selected = history.curselection()
-        if not selected:
-            return
-
-        kind, (transaction_date, description, amount) = transactions[selected[0]]
+    def load_selected_transaction(index):
+        nonlocal selected_transaction
+        selected_transaction = index
+        kind, (transaction_date, description, amount) = transactions[index]
+        render_history()
         date_entry.delete(0, ctk.END)
         date_entry.insert(0, transaction_date.isoformat())
         description_entry.delete(0, ctk.END)
         description_entry.insert(0, description)
         amount_entry.delete(0, ctk.END)
         amount_entry.insert(0, f"{amount:.2f}")
-        status_label.config(
+        status_label.configure(
             text=f"{kind} selected. Edit the fields and click Save Changes.",
-            fg="black",
+            text_color=("gray10", "gray90"),
         )
 
     def save_changes():
-        selected = history.curselection()
-        if not selected:
-            status_label.config(text="Select a transaction to edit.", fg="red")
+        if selected_transaction is None:
+            status_label.configure(text="Select a transaction to edit.", text_color="red")
             return
 
         fields = read_fields()
         if fields is None:
             return
 
-        index = selected[0]
+        index = selected_transaction
         kind, _ = transactions[index]
         transactions[index] = (kind, fields)
         refresh_dashboard()
         reset_fields()
-        status_label.config(text="Changes saved for this session.", fg="green")
+        status_label.configure(text="Changes saved for this session.", text_color="green")
 
     def delete_selected():
-        selected = history.curselection()
-        if not selected:
-            status_label.config(text="Select a transaction to delete.", fg="red")
+        if selected_transaction is None:
+            status_label.configure(text="Select a transaction to delete.", text_color="red")
             return
 
-        del transactions[selected[0]]
+        del transactions[selected_transaction]
         refresh_dashboard()
         reset_fields()
-        status_label.config(text="Transaction deleted.", fg="green")
+        status_label.configure(text="Transaction deleted.", text_color="green")
 
     ctk.CTkLabel(dashboard, text="Budget Dashboard", font=("Arial", 20)).pack(pady=15)
 
@@ -151,9 +167,8 @@ def show_dashboard(parent):
     status_label.pack(pady=5)
 
     ctk.CTkLabel(dashboard, text="Transaction History").pack(pady=(10, 5))
-    history = ctk.CTkListbox(dashboard, height=6, width=60, exportselection=False)
-    history.pack()
-    history.bind("<<ListboxSelect>>", load_selected_transaction)
+    history_frame = ctk.CTkScrollableFrame(dashboard, height=150, width=500)
+    history_frame.pack(fill="x", padx=20)
 
     edit_buttons = ctk.CTkFrame(dashboard)
     edit_buttons.pack(pady=5)
