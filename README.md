@@ -11,7 +11,7 @@ and track how much you spend and save per period. A pop-up window will appear ri
 3. Can Change paycheck frequency (weekly, biweekly, custom insert)
 4. Login accounts are stored locally; passwords are salted and hashed
 5. Different tabs to view goals, progress, etc.
-6. Paychecks, expenses, and savings goals are saved locally for each account
+6. Paychecks and expenses are saved per account; savings goals track progress and remaining amounts
 7. A homepage for a brief summary of everything
 8. Able to register the account
 9. Executable program that runs when you double click its icon
