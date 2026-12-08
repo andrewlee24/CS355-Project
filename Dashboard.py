@@ -2,6 +2,11 @@ import customtkinter as ctk
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
+from Goals import create_goals_tab
+from Bills import create_bills_tab
+from Savings import create_savings_tab
+from Reports import create_reports_tab
+
 
 def show_dashboard(parent):
    
@@ -13,10 +18,10 @@ def show_dashboard(parent):
     tabview = ctk.CTkTabview(dashboard)
     tabview.pack(fill="both", expand=True, padx=15, pady=15)
     home_tab = tabview.add("Home")
-    tabview.add("Goals")
-    tabview.add("Bills")
-    tabview.add("Savings")
-    tabview.add("Reports")
+    goals_tab = create_goals_tab(tabview)
+    bills_tab = create_bills_tab(tabview)
+    savings_tab = create_savings_tab(tabview)
+    reports_tab = create_reports_tab(tabview)
 
     transactions = []
     selected_transaction = None
