@@ -40,8 +40,17 @@ def initialize_user_database(db_connection):
                     username TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
                     name TEXT NOT NULL,
                     target_amount TEXT NOT NULL,
-                    due_date TEXT NOT NULL
+                    due_date TEXT NOT NULL,
+                    progress_amount TEXT NOT NULL DEFAULT '0.00'
                 )''')
+	goal_columns = {
+		row[1] for row in db_connection.execute("PRAGMA table_info(goals)")
+	}
+	if "progress_amount" not in goal_columns:
+		db_connection.execute(
+			"ALTER TABLE goals ADD COLUMN progress_amount "
+			"TEXT NOT NULL DEFAULT '0.00'"
+		)
 	db_connection.execute(
 		"CREATE INDEX IF NOT EXISTS idx_transactions_username_id "
 		"ON transactions (username, id)"
