@@ -1,11 +1,23 @@
 import customtkinter as ctk
 from datetime import date
 from decimal import Decimal, InvalidOperation
+import sqlite3
 
 
-def create_goals_tab(tabview: ctk.CTkTabview) -> ctk.CTkFrame:
+def create_goals_tab(
+    tabview: ctk.CTkTabview,
+    username: str,
+    db_connection: sqlite3.Connection,
+) -> ctk.CTkFrame:
     goals_tab = tabview.add("Goals")
-    goals: list[tuple[str, Decimal, date]] = []
+    goals = [
+        (row[0], row[1], Decimal(row[2]), date.fromisoformat(row[3]))
+        for row in db_connection.execute(
+            "SELECT id, name, target_amount, due_date "
+            "FROM goals WHERE username = ? ORDER BY id DESC",
+            (username,),
+        )
+    ]
 
     ctk.CTkLabel(goals_tab, text="Savings Goals", font=("Arial", 20)).pack(pady=(15, 5))
 
@@ -25,6 +37,22 @@ def create_goals_tab(tabview: ctk.CTkTabview) -> ctk.CTkFrame:
     goal_list.pack(fill="both", expand=True, padx=20, pady=(5, 15))
 
     def remove_goal(index: int) -> None:
+        goal_id, _, _, _ = goals[index]
+        try:
+            cursor = db_connection.execute(
+                "DELETE FROM goals WHERE id = ? AND username = ?",
+                (goal_id, username),
+            )
+            if cursor.rowcount != 1:
+                db_connection.rollback()
+                status_label.configure(text="Could not find that goal to remove.", text_color="red")
+                return
+            db_connection.commit()
+        except sqlite3.Error as error:
+            db_connection.rollback()
+            status_label.configure(text=f"Could not remove goal: {error}", text_color="red")
+            return
+
         del goals[index]
         render_goals()
 
@@ -32,7 +60,7 @@ def create_goals_tab(tabview: ctk.CTkTabview) -> ctk.CTkFrame:
         for child in goal_list.winfo_children():
             child.destroy()
 
-        for index, (name, amount, due_date) in enumerate(goals):
+        for index, (_, name, amount, due_date) in enumerate(goals):
             row = ctk.CTkFrame(goal_list)
             row.pack(fill="x", pady=3)
             ctk.CTkLabel(
@@ -77,11 +105,24 @@ def create_goals_tab(tabview: ctk.CTkTabview) -> ctk.CTkFrame:
             )
             return
 
-        goals.insert(0, (name, rounded_amount, due_date))
+        try:
+            cursor = db_connection.execute(
+                "INSERT INTO goals (username, name, target_amount, due_date) "
+                "VALUES (?, ?, ?, ?)",
+                (username, name, str(rounded_amount), due_date.isoformat()),
+            )
+            db_connection.commit()
+        except sqlite3.Error as error:
+            db_connection.rollback()
+            status_label.configure(text=f"Could not save goal: {error}", text_color="red")
+            return
+
+        goals.insert(0, (cursor.lastrowid, name, rounded_amount, due_date))
         render_goals()
         for entry in (name_entry, amount_entry, due_date_entry):
             entry.delete(0, ctk.END)
         status_label.configure(text="Goal added.", text_color="green")
 
     ctk.CTkButton(form, text="Add Goal", command=add_goal).pack(pady=(8, 2))
+    render_goals()
     return goals_tab

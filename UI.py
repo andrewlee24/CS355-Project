@@ -14,6 +14,7 @@ APP_FONT = ("Arial", 12)
 
 # Creating the database table and preserving existing email values as usernames.
 def initialize_user_database(db_connection):
+	db_connection.execute("PRAGMA foreign_keys = ON")
 	db_connection.execute('''CREATE TABLE IF NOT EXISTS users (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     first_name TEXT,
@@ -26,6 +27,29 @@ def initialize_user_database(db_connection):
 	}
 	if "email" in columns and "username" not in columns: #Accidentally created a column named "email" instead of "username"
 		db_connection.execute("ALTER TABLE users RENAME COLUMN email TO username")
+	db_connection.execute('''CREATE TABLE IF NOT EXISTS transactions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    username TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+                    kind TEXT NOT NULL CHECK (kind IN ('Paycheck', 'Expense')),
+                    transaction_date TEXT NOT NULL,
+                    description TEXT NOT NULL DEFAULT '',
+                    amount TEXT NOT NULL
+                )''')
+	db_connection.execute('''CREATE TABLE IF NOT EXISTS goals (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    username TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE,
+                    name TEXT NOT NULL,
+                    target_amount TEXT NOT NULL,
+                    due_date TEXT NOT NULL
+                )''')
+	db_connection.execute(
+		"CREATE INDEX IF NOT EXISTS idx_transactions_username_id "
+		"ON transactions (username, id)"
+	)
+	db_connection.execute(
+		"CREATE INDEX IF NOT EXISTS idx_goals_username_id "
+		"ON goals (username, id)"
+	)
 	db_connection.commit()
 
 
@@ -90,8 +114,8 @@ def authenticate_user(username, password):
 	return user[:3]
 
 
-def launch_dashboard(parent):
-	show_dashboard(parent)
+def launch_dashboard(parent, username):
+	show_dashboard(parent, username, connection)
 
 
 def show_popup():
@@ -235,7 +259,7 @@ def login_popup(parent):
 		if user is None:
 			login_status.configure(text="Invalid username or password.", text_color="red")
 			return
-		launch_dashboard(parent)
+		launch_dashboard(parent, user[2])
 		popup.destroy()
 
 	ctk.CTkButton(popup, text="Login", command=login, font=APP_FONT).pack(pady=(10, 5))

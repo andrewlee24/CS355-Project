@@ -9,9 +9,9 @@ and track how much you spend and save per period. A pop-up window will appear ri
 1. Highly customizable - You can set custom percents for goals
 2. User friendly - Easy to read and use
 3. Can Change paycheck frequency (weekly, biweekly, custom insert)
-4. A personal log in that is stored in an encrypted database
+4. Login accounts are stored locally; passwords are salted and hashed
 5. Different tabs to view goals, progress, etc.
-6. Database to store previous paychecks (encrypted) (tied to #4)
+6. Paychecks, expenses, and savings goals are saved locally for each account
 7. A homepage for a brief summary of everything
 8. Able to register the account
 9. Executable program that runs when you double click its icon

@@ -1,6 +1,7 @@
 import customtkinter as ctk
 from datetime import date
 from decimal import Decimal, InvalidOperation
+import sqlite3
 
 from Goals import create_goals_tab
 from Bills import create_bills_tab
@@ -8,7 +9,7 @@ from Savings import create_savings_tab
 from Reports import create_reports_tab
 
 
-def show_dashboard(parent):
+def show_dashboard(parent, username: str, db_connection: sqlite3.Connection):
    
 
     dashboard = ctk.CTkToplevel(parent)
@@ -18,12 +19,23 @@ def show_dashboard(parent):
     tabview = ctk.CTkTabview(dashboard)
     tabview.pack(fill="both", expand=True, padx=15, pady=15)
     home_tab = tabview.add("Home")
-    goals_tab = create_goals_tab(tabview)
+    goals_tab = create_goals_tab(tabview, username, db_connection)
     bills_tab = create_bills_tab(tabview)
     savings_tab = create_savings_tab(tabview)
     reports_tab = create_reports_tab(tabview)
 
-    transactions = []
+    transactions = [
+        (
+            row[0],
+            row[1],
+            (date.fromisoformat(row[2]), row[3], Decimal(row[4])),
+        )
+        for row in db_connection.execute(
+            "SELECT id, kind, transaction_date, description, amount "
+            "FROM transactions WHERE username = ? ORDER BY id DESC",
+            (username,),
+        )
+    ]
     selected_transaction = None
 
     def read_fields():
@@ -54,7 +66,7 @@ def show_dashboard(parent):
         for child in history_frame.winfo_children():
             child.destroy()
 
-        for index, (kind, (transaction_date, description, amount)) in enumerate(transactions):
+        for index, (_, kind, (transaction_date, description, amount)) in enumerate(transactions):
             if kind == "Expense":
                 sign = "-"
             else:
@@ -76,7 +88,7 @@ def show_dashboard(parent):
         spending = Decimal("0.00")
         selected_transaction = None
 
-        for kind, (_, _, amount) in transactions:
+        for _, kind, (_, _, amount) in transactions:
             if kind == "Expense":
                 spending += amount
             else:
@@ -99,7 +111,20 @@ def show_dashboard(parent):
         if fields is None:
             return
 
-        transactions.insert(0, (kind, fields))
+        try:
+            cursor = db_connection.execute(
+                "INSERT INTO transactions "
+                "(username, kind, transaction_date, description, amount) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (username, kind, fields[0].isoformat(), fields[1], str(fields[2])),
+            )
+            db_connection.commit()
+        except sqlite3.Error as error:
+            db_connection.rollback()
+            status_label.configure(text=f"Could not save transaction: {error}", text_color="red")
+            return
+
+        transactions.insert(0, (cursor.lastrowid, kind, fields))
         refresh_dashboard()
         reset_fields()
         status_label.configure(text=f"{kind} added.", text_color="green")
@@ -107,7 +132,7 @@ def show_dashboard(parent):
     def load_selected_transaction(index):
         nonlocal selected_transaction
         selected_transaction = index
-        kind, (transaction_date, description, amount) = transactions[index]
+        _, kind, (transaction_date, description, amount) = transactions[index]
         render_history()
         date_entry.delete(0, ctk.END)
         date_entry.insert(0, transaction_date.isoformat())
@@ -130,15 +155,47 @@ def show_dashboard(parent):
             return
 
         index = selected_transaction
-        kind, _ = transactions[index]
-        transactions[index] = (kind, fields)
+        transaction_id, kind, _ = transactions[index]
+        try:
+            cursor = db_connection.execute(
+                "UPDATE transactions SET transaction_date = ?, description = ?, amount = ? "
+                "WHERE id = ? AND username = ?",
+                (fields[0].isoformat(), fields[1], str(fields[2]), transaction_id, username),
+            )
+            if cursor.rowcount != 1:
+                db_connection.rollback()
+                status_label.configure(text="Could not find that transaction to update.", text_color="red")
+                return
+            db_connection.commit()
+        except sqlite3.Error as error:
+            db_connection.rollback()
+            status_label.configure(text=f"Could not save changes: {error}", text_color="red")
+            return
+
+        transactions[index] = (transaction_id, kind, fields)
         refresh_dashboard()
         reset_fields()
-        status_label.configure(text="Changes saved for this session.", text_color="green")
+        status_label.configure(text="Changes saved.", text_color="green")
 
     def delete_selected():
         if selected_transaction is None:
             status_label.configure(text="Select a transaction to delete.", text_color="red")
+            return
+
+        transaction_id, _, _ = transactions[selected_transaction]
+        try:
+            cursor = db_connection.execute(
+                "DELETE FROM transactions WHERE id = ? AND username = ?",
+                (transaction_id, username),
+            )
+            if cursor.rowcount != 1:
+                db_connection.rollback()
+                status_label.configure(text="Could not find that transaction to delete.", text_color="red")
+                return
+            db_connection.commit()
+        except sqlite3.Error as error:
+            db_connection.rollback()
+            status_label.configure(text=f"Could not delete transaction: {error}", text_color="red")
             return
 
         del transactions[selected_transaction]
@@ -190,4 +247,5 @@ def show_dashboard(parent):
 
     ctk.CTkButton(dashboard, text="Close Dashboard", command=dashboard.destroy).pack(pady=10)
 
+    refresh_dashboard()
     reset_fields()
