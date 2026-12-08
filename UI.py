@@ -8,8 +8,8 @@ import sys
 import customtkinter as ctk
 import sqlite3
 
-ctk.set_appearance_mode("light")
-ctk.set_default_color_theme("blue")
+ctk.set_appearance_mode("dark")
+ctk.set_default_color_theme("gold")
 APP_FONT = ("Arial", 12)
 
 # Change this to the dashboard script's filename (in the same folder as UI.py).
@@ -27,13 +27,13 @@ def initialize_user_database(db_connection):
 	columns = {
 		row[1] for row in db_connection.execute("PRAGMA table_info(users)")
 	}
-	if "email" in columns and "username" not in columns:
+	if "email" in columns and "username" not in columns: #Accidentally created a column named "email" instead of "username"
 		db_connection.execute("ALTER TABLE users RENAME COLUMN email TO username")
 	db_connection.commit()
 
 
 connection = sqlite3.connect(Path(__file__).resolve().with_name("users.db"))
-initialize_user_database(connection)
+initialize_user_database(connection) #Establish the database
 
 
 # Password hashing and verification functions
@@ -82,6 +82,7 @@ def create_user(first_name, last_name, username, password):
 	return True
 
 
+#Validating the user credentials against the database.
 def authenticate_user(username, password):
 	user = connection.execute(
 		"SELECT first_name, last_name, username, password FROM users WHERE username = ?",
