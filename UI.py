@@ -8,8 +8,8 @@ import sqlite3
 
 from Dashboard import show_dashboard
 
-ctk.set_appearance_mode("dark")
-ctk.set_default_color_theme("gold")
+ctk.set_appearance_mode("light")
+ctk.set_default_color_theme("blue")
 APP_FONT = ("Arial", 12)
 
 # Creating the database table and preserving existing email values as usernames.

@@ -10,6 +10,14 @@ def show_dashboard(parent):
     dashboard.title("Dashboard")
     dashboard.geometry("650x650")
 
+    tabview = ctk.CTkTabview(dashboard)
+    tabview.pack(fill="both", expand=True, padx=15, pady=15)
+    home_tab = tabview.add("Home")
+    tabview.add("Goals")
+    tabview.add("Bills")
+    tabview.add("Savings")
+    tabview.add("Reports")
+
     transactions = []
     selected_transaction = None
 
@@ -133,28 +141,28 @@ def show_dashboard(parent):
         reset_fields()
         status_label.configure(text="Transaction deleted.", text_color="green")
 
-    ctk.CTkLabel(dashboard, text="Budget Dashboard", font=("Arial", 20)).pack(pady=15)
+    ctk.CTkLabel(home_tab, text="Budget Dashboard", font=("Arial", 20)).pack(pady=15)
 
-    income_label = ctk.CTkLabel(dashboard, text="Income: $0.00")
+    income_label = ctk.CTkLabel(home_tab, text="Income: $0.00")
     income_label.pack()
-    spending_label = ctk.CTkLabel(dashboard, text="Spending: $0.00")
+    spending_label = ctk.CTkLabel(home_tab, text="Spending: $0.00")
     spending_label.pack()
-    remaining_label = ctk.CTkLabel(dashboard, text="Remaining: $0.00")
+    remaining_label = ctk.CTkLabel(home_tab, text="Remaining: $0.00")
     remaining_label.pack()
 
-    ctk.CTkLabel(dashboard, text="Date (YYYY-MM-DD)").pack(pady=(15, 0))
-    date_entry = ctk.CTkEntry(dashboard)
+    ctk.CTkLabel(home_tab, text="Date (YYYY-MM-DD)").pack(pady=(15, 0))
+    date_entry = ctk.CTkEntry(home_tab)
     date_entry.pack(pady=4)
 
-    ctk.CTkLabel(dashboard, text="Description (optional)").pack()
-    description_entry = ctk.CTkEntry(dashboard, width=35)
+    ctk.CTkLabel(home_tab, text="Description (optional)").pack()
+    description_entry = ctk.CTkEntry(home_tab, width=35)
     description_entry.pack(pady=4)
 
-    ctk.CTkLabel(dashboard, text="Amount").pack()
-    amount_entry = ctk.CTkEntry(dashboard)
+    ctk.CTkLabel(home_tab, text="Amount").pack()
+    amount_entry = ctk.CTkEntry(home_tab)
     amount_entry.pack(pady=4)
 
-    add_buttons = ctk.CTkFrame(dashboard)
+    add_buttons = ctk.CTkFrame(home_tab)
     add_buttons.pack(pady=5)
     ctk.CTkButton(
         add_buttons, text="Add Paycheck", command=lambda: add_transaction("Paycheck")
@@ -163,14 +171,14 @@ def show_dashboard(parent):
         add_buttons, text="Add Expense", command=lambda: add_transaction("Expense")
     ).pack(side=ctk.LEFT)
 
-    status_label = ctk.CTkLabel(dashboard, text="")
+    status_label = ctk.CTkLabel(home_tab, text="")
     status_label.pack(pady=5)
 
-    ctk.CTkLabel(dashboard, text="Transaction History").pack(pady=(10, 5))
-    history_frame = ctk.CTkScrollableFrame(dashboard, height=150, width=500)
+    ctk.CTkLabel(home_tab, text="Transaction History").pack(pady=(10, 5))
+    history_frame = ctk.CTkScrollableFrame(home_tab, height=150, width=500)
     history_frame.pack(fill="x", padx=20)
 
-    edit_buttons = ctk.CTkFrame(dashboard)
+    edit_buttons = ctk.CTkFrame(home_tab)
     edit_buttons.pack(pady=5)
     ctk.CTkButton(edit_buttons, text="Save Changes", command=save_changes).pack(side=ctk.LEFT)
     ctk.CTkButton(edit_buttons, text="Delete Selected", command=delete_selected).pack(side=ctk.LEFT)
