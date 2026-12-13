@@ -3,6 +3,8 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 import sqlite3
 
+from ScrollableFrame import ScrollableFrame
+
 
 def create_goals_tab(
     tabview: ctk.CTkTabview,
@@ -10,6 +12,14 @@ def create_goals_tab(
     db_connection: sqlite3.Connection,
 ) -> ctk.CTkFrame:
     goals_tab = tabview.add("Goals")
+    background = ("#EBEBEB", "#242424")
+    card_color = ("#FFFFFF", "#343434")
+    border_color = ("#B5B5B5", "#555555")
+    text_color = ("#171717", "#FFFFFF")
+    gray = ("#666666", "#B8B5BF")
+    green = ("#228B22", "#00C853")
+    red = ("#D32F2F", "#EF4444")
+
     goals = [
         (
             row[0],
@@ -26,30 +36,50 @@ def create_goals_tab(
     ]
     editing_goal_id = None
 
-    ctk.CTkLabel(goals_tab, text="Savings Goals", font=("Arial", 20)).pack(pady=(15, 5))
+    content = ScrollableFrame(goals_tab, fg_color=background)
+    content.pack(fill="both", expand=True)
 
-    form = ctk.CTkFrame(goals_tab, fg_color="transparent")
-    form.pack(fill="x", padx=20, pady=10)
+    ctk.CTkLabel(content, text="Goals", font=("Arial", 30, "bold")).pack(
+        anchor="w", padx=15, pady=(10, 5)
+    )
+    ctk.CTkLabel(
+        content,
+        text="Create and track your savings goals",
+        font=("Arial", 16),
+        text_color=gray,
+    ).pack(anchor="w", padx=15, pady=(0, 15))
+
+    form = ctk.CTkFrame(
+        content,
+        fg_color=card_color,
+        border_color=border_color,
+        border_width=1,
+        corner_radius=12,
+    )
+    form.pack(fill="x", padx=15, pady=(0, 10))
 
     name_entry = ctk.CTkEntry(form, placeholder_text="Goal name")
-    name_entry.pack(fill="x", pady=4)
+    name_entry.pack(fill="x", padx=15, pady=(15, 4))
     amount_entry = ctk.CTkEntry(form, placeholder_text="Target amount (e.g. 500.00)")
-    amount_entry.pack(fill="x", pady=4)
+    amount_entry.pack(fill="x", padx=15, pady=4)
     due_date_entry = ctk.CTkEntry(form, placeholder_text="Due date (YYYY-MM-DD)")
-    due_date_entry.pack(fill="x", pady=4)
+    due_date_entry.pack(fill="x", padx=15, pady=4)
 
     form_buttons = ctk.CTkFrame(form, fg_color="transparent")
-    form_buttons.pack(pady=(8, 2))
+    form_buttons.pack(pady=(8, 15))
     save_button = ctk.CTkButton(form_buttons, text="Add Goal")
     save_button.pack(side="left", padx=4)
     cancel_button = ctk.CTkButton(form_buttons, text="Cancel", command=lambda: cancel_edit())
     cancel_button.pack(side="left", padx=4)
     cancel_button.pack_forget()
 
-    status_label = ctk.CTkLabel(goals_tab, text="")
+    status_label = ctk.CTkLabel(content, text="", text_color=gray)
     status_label.pack(pady=4)
-    goal_list = ctk.CTkScrollableFrame(goals_tab)
-    goal_list.pack(fill="both", expand=True, padx=20, pady=(5, 15))
+    ctk.CTkFrame(content, height=1, fg_color=border_color).pack(
+        fill="x", padx=15, pady=12
+    )
+    goal_list = ctk.CTkFrame(content, fg_color="transparent")
+    goal_list.pack(fill="x", padx=15, pady=(0, 15))
 
     def reset_form() -> None:
         for entry in (name_entry, amount_entry, due_date_entry):
@@ -73,12 +103,12 @@ def create_goals_tab(
             )
             if cursor.rowcount != 1:
                 db_connection.rollback()
-                status_label.configure(text="Could not find that goal to remove.", text_color="red")
+                status_label.configure(text="Could not find that goal to remove.", text_color=red)
                 return
             db_connection.commit()
         except sqlite3.Error as error:
             db_connection.rollback()
-            status_label.configure(text=f"Could not remove goal: {error}", text_color="red")
+            status_label.configure(text=f"Could not remove goal: {error}", text_color=red)
             return
 
         del goals[index]
@@ -99,7 +129,7 @@ def create_goals_tab(
         due_date_entry.insert(0, due_date.isoformat())
         save_button.configure(text="Save Changes")
         cancel_button.pack(side="left", padx=4)
-        status_label.configure(text="Edit the goal details, then save.", text_color=("gray10", "gray90"))
+        status_label.configure(text="Edit the goal details, then save.", text_color=gray)
 
     def subtract_progress(index: int, amount_entry_for_goal: ctk.CTkEntry) -> None:
         try:
@@ -110,7 +140,7 @@ def create_goals_tab(
         except (InvalidOperation, ValueError):
             status_label.configure(
                 text="Enter a positive amount with up to two decimal places.",
-                text_color="red",
+                text_color=red,
             )
             return
 
@@ -119,7 +149,7 @@ def create_goals_tab(
         if amount > remaining:
             status_label.configure(
                 text=f"Amount exceeds the remaining ${remaining:,.2f}.",
-                text_color="red",
+                text_color=red,
             )
             return
 
@@ -131,19 +161,19 @@ def create_goals_tab(
             )
             if cursor.rowcount != 1:
                 db_connection.rollback()
-                status_label.configure(text="Could not find that goal to update.", text_color="red")
+                status_label.configure(text="Could not find that goal to update.", text_color=red)
                 return
             db_connection.commit()
         except sqlite3.Error as error:
             db_connection.rollback()
-            status_label.configure(text=f"Could not update goal progress: {error}", text_color="red")
+            status_label.configure(text=f"Could not update goal progress: {error}", text_color=red)
             return
 
         goals[index] = (*goals[index][:3], updated_progress, goals[index][4])
         render_goals()
         status_label.configure(
             text=f"Progress updated. ${target - updated_progress:,.2f} remaining.",
-            text_color="green",
+            text_color=green,
         )
 
     def render_goals() -> None:
@@ -156,13 +186,19 @@ def create_goals_tab(
         header.pack(fill="x", pady=(0, 3))
         for column, (title, weight) in enumerate(zip(columns, column_weights)):
             header.grid_columnconfigure(column, weight=weight)
-            ctk.CTkLabel(header, text=title, anchor="w").grid(
+            ctk.CTkLabel(header, text=title, anchor="w", text_color=gray).grid(
                 row=0, column=column, sticky="ew", padx=4, pady=3
             )
 
         for index, (_, name, target, progress, due_date) in enumerate(goals):
-            row = ctk.CTkFrame(goal_list)
-            row.pack(fill="x", pady=2)
+            row = ctk.CTkFrame(
+                goal_list,
+                fg_color=card_color,
+                border_color=border_color,
+                border_width=1,
+                corner_radius=12,
+            )
+            row.pack(fill="x", pady=4)
             values = (
                 name,
                 f"${target:,.2f}",
@@ -172,12 +208,12 @@ def create_goals_tab(
             )
             for column, (value, weight) in enumerate(zip(values, column_weights)):
                 row.grid_columnconfigure(column, weight=weight)
-                ctk.CTkLabel(row, text=value, anchor="w").grid(
+                ctk.CTkLabel(row, text=value, anchor="w", text_color=text_color).grid(
                     row=0, column=column, sticky="ew", padx=4, pady=5
                 )
 
-            controls = ctk.CTkFrame(goal_list, fg_color="transparent")
-            controls.pack(fill="x", pady=(0, 8))
+            controls = ctk.CTkFrame(row, fg_color="transparent")
+            controls.grid(row=1, column=0, columnspan=len(columns), sticky="ew", padx=4, pady=(0, 6))
             progress_entry = ctk.CTkEntry(
                 controls, width=145, placeholder_text="Amount to subtract"
             )
@@ -200,6 +236,8 @@ def create_goals_tab(
                 controls,
                 text="Remove",
                 width=75,
+                fg_color="#C62828",
+                hover_color="#B71C1C",
                 command=lambda selected_index=index: remove_goal(selected_index),
             ).pack(side="right", padx=4)
 
@@ -207,7 +245,7 @@ def create_goals_tab(
         nonlocal editing_goal_id
         name = name_entry.get().strip()
         if not name:
-            status_label.configure(text="Enter a goal name.", text_color="red")
+            status_label.configure(text="Enter a goal name.", text_color=red)
             return
 
         try:
@@ -218,7 +256,7 @@ def create_goals_tab(
         except (InvalidOperation, ValueError):
             status_label.configure(
                 text="Enter a positive target amount with up to two decimal places.",
-                text_color="red",
+                text_color=red,
             )
             return
 
@@ -230,7 +268,7 @@ def create_goals_tab(
         except ValueError:
             status_label.configure(
                 text="Enter a valid due date in YYYY-MM-DD format.",
-                text_color="red",
+                text_color=red,
             )
             return
 
@@ -245,7 +283,7 @@ def create_goals_tab(
                 db_connection.commit()
             except sqlite3.Error as error:
                 db_connection.rollback()
-                status_label.configure(text=f"Could not save goal: {error}", text_color="red")
+                status_label.configure(text=f"Could not save goal: {error}", text_color=red)
                 return
 
             goals.insert(0, (cursor.lastrowid, name, rounded_target, Decimal("0.00"), due_date))
@@ -256,14 +294,14 @@ def create_goals_tab(
                 None,
             )
             if goal_index is None:
-                status_label.configure(text="Could not find that goal to edit.", text_color="red")
+                status_label.configure(text="Could not find that goal to edit.", text_color=red)
                 return
 
             goal_id, _, _, progress, _ = goals[goal_index]
             if rounded_target < progress:
                 status_label.configure(
                     text="Target amount cannot be less than saved progress.",
-                    text_color="red",
+                    text_color=red,
                 )
                 return
 
@@ -275,12 +313,12 @@ def create_goals_tab(
                 )
                 if cursor.rowcount != 1:
                     db_connection.rollback()
-                    status_label.configure(text="Could not find that goal to edit.", text_color="red")
+                    status_label.configure(text="Could not find that goal to edit.", text_color=red)
                     return
                 db_connection.commit()
             except sqlite3.Error as error:
                 db_connection.rollback()
-                status_label.configure(text=f"Could not save goal changes: {error}", text_color="red")
+                status_label.configure(text=f"Could not save goal changes: {error}", text_color=red)
                 return
 
             goals[goal_index] = (goal_id, name, rounded_target, progress, due_date)
@@ -289,7 +327,7 @@ def create_goals_tab(
         editing_goal_id = None
         reset_form()
         render_goals()
-        status_label.configure(text=success_message, text_color="green")
+        status_label.configure(text=success_message, text_color=green)
 
     save_button.configure(command=save_goal)
     render_goals()

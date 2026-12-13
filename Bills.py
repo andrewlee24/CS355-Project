@@ -4,6 +4,8 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from tkinter import messagebox
 
+from ScrollableFrame import ScrollableFrame
+
 
 def create_bills_tab(tabview, username, db_connection, refresh_home):
 
@@ -31,7 +33,7 @@ def create_bills_tab(tabview, username, db_connection, refresh_home):
     """)
     db_connection.commit()
 
-    content = ctk.CTkScrollableFrame(tab, fg_color=background)
+    content = ScrollableFrame(tab, fg_color=background)
     content.pack(fill="both", expand=True)
 
     def label(parent, text, size=14, color=text_color, bold=False):

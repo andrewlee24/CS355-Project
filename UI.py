@@ -273,6 +273,7 @@ def login_popup(parent):
 
 	ctk.CTkButton(popup, text="Login", command=login, font=APP_FONT).pack(pady=(10, 5))
 	ctk.CTkButton(popup, text="Close", command=popup.destroy, font=APP_FONT).pack(pady=(0, 15)) # Button
+	popup.bind("<Return>", lambda event: login())
 
 if __name__ == "__main__":
 	show_popup()

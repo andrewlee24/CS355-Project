@@ -7,8 +7,9 @@ import sqlite3
 
 from Goals import create_goals_tab
 from Bills import create_bills_tab
-from Savings import create_savings_tab
+from PaycheckCalendar import create_paycheck_calendar_tab
 from Reports import create_reports_tab
+from ScrollableFrame import ScrollableFrame
 
 
 def show_dashboard(parent, username, db_connection):
@@ -61,13 +62,15 @@ def show_dashboard(parent, username, db_connection):
         lambda: refresh_dashboard()
     )
 
-    refresh_savings_total = create_savings_tab(tabview, username, db_connection)
+    refresh_paycheck_calendar = create_paycheck_calendar_tab(
+        tabview, username, db_connection
+    )
 
     refresh_reports = create_reports_tab(
         tabview, username, db_connection
     )
 
-    content = ctk.CTkScrollableFrame(home_tab, fg_color=background)
+    content = ScrollableFrame(home_tab, fg_color=background)
     content.pack(fill="both", expand=True)
 
     default_categories = [
@@ -696,7 +699,7 @@ def show_dashboard(parent, username, db_connection):
 
         display_budgets(transactions)
         display_transactions(transactions)
-        refresh_savings_total()
+        refresh_paycheck_calendar()
 
         # Keep tabs updated when switching between them
     def refresh_tabs():

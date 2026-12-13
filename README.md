@@ -16,6 +16,7 @@ and track how much you spend and save per period. A pop-up window will appear ri
 8. Able to register the account
 9. Executable program that runs when you double click its icon
 10. Data is stored locally for now.
+11. A paycheck calendar predicts recurring weekly, biweekly, and monthly income without adding forecasts to transaction history.
 
 
 ===============================

@@ -3,6 +3,8 @@ from tkinter import Canvas
 from datetime import date, timedelta
 from decimal import Decimal
 
+from ScrollableFrame import ScrollableFrame
+
 
 def create_reports_tab(tabview, username, db_connection):
 
@@ -21,7 +23,7 @@ def create_reports_tab(tabview, username, db_connection):
     selected_date = date.today()
     period = "Monthly"
 
-    content = ctk.CTkScrollableFrame(
+    content = ScrollableFrame(
         tab, fg_color=background
     )
     content.pack(fill="both", expand=True)
