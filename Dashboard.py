@@ -1,6 +1,6 @@
 
 import customtkinter as ctk
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from tkinter import messagebox
 import sqlite3
@@ -61,7 +61,7 @@ def show_dashboard(parent, username, db_connection):
         lambda: refresh_dashboard()
     )
 
-    create_savings_tab(tabview)
+    refresh_savings_total = create_savings_tab(tabview, username, db_connection)
 
     refresh_reports = create_reports_tab(
         tabview, username, db_connection
@@ -667,6 +667,25 @@ def show_dashboard(parent, username, db_connection):
                 else:
                     income += amount
 
+        today = date.today()
+        month_start = today.replace(day=1)
+        next_month_start = (
+            month_start + timedelta(days=32)
+        ).replace(day=1)
+        unpaid_bills = db_connection.execute("""
+            SELECT amount FROM bills
+            WHERE username = ? AND transaction_id IS NULL
+            AND due_date >= ? AND due_date < ?
+        """, (
+            username,
+            month_start.isoformat(),
+            next_month_start.isoformat(),
+        )).fetchall()
+        expenses += sum(
+            (Decimal(str(row[0])) for row in unpaid_bills),
+            Decimal("0.00"),
+        )
+
         income_label.configure(text=money(income))
         expense_label.configure(text=money(expenses))
 
@@ -677,6 +696,7 @@ def show_dashboard(parent, username, db_connection):
 
         display_budgets(transactions)
         display_transactions(transactions)
+        refresh_savings_total()
 
         # Keep tabs updated when switching between them
     def refresh_tabs():
