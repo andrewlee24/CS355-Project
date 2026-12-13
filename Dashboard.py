@@ -62,7 +62,10 @@ def show_dashboard(parent, username, db_connection):
     )
 
     create_savings_tab(tabview)
-    create_reports_tab(tabview)
+
+    refresh_reports = create_reports_tab(
+        tabview, username, db_connection
+    )
 
     content = ctk.CTkScrollableFrame(home_tab, fg_color=background)
     content.pack(fill="both", expand=True)
@@ -675,10 +678,13 @@ def show_dashboard(parent, username, db_connection):
         display_budgets(transactions)
         display_transactions(transactions)
 
-    # Keep Home and Bills updated when switching tabs
+        # Keep tabs updated when switching between them
     def refresh_tabs():
         refresh_dashboard()
         refresh_bills()
+
+        if tabview.get() == "Reports":
+            refresh_reports()
 
     tabview.configure(command=refresh_tabs)
 
