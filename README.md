@@ -23,8 +23,25 @@ and track how much you spend and save per period. A pop-up window will appear ri
 How to Run:
 ===============================
 
-1. Install requirements for your user account:
-    python3 -m pip install --user --break-system-packages -r requirements.txt
+Windows:
+
+1. Install Python 3.11 or newer from https://www.python.org/downloads/ and select "Add python.exe to PATH" during installation.
+
+2. Open PowerShell in the project folder and install the requirements:
+    py -m pip install -r requirements.txt
+
+3. Run the application:
+    py UI.py
+
+If `py` is not recognized, open a new PowerShell or Command Prompt and try:
+
+    python -m pip install -r requirements.txt
+    python UI.py
+
+macOS/Linux:
+
+1. Install the requirements:
+    python3 -m pip install --user -r requirements.txt
 
 2. Run the application:
     python3 UI.py
